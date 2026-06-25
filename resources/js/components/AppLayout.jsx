@@ -180,8 +180,10 @@ export default function AppLayout() {
     };
 
     return (
-        <div className={`min-h-screen bg-gradient-to-b from-[#FDF4FF] to-[#F3E8FF] flex flex-col items-center p-4 md:p-6 overflow-x-hidden relative transition-all duration-700 ${
-            appState === 'welcome' ? 'h-[100dvh] max-h-[100dvh] justify-center overflow-hidden' : ''
+        <div className={`min-h-screen bg-gradient-to-b from-[#FDF4FF] to-[#F3E8FF] flex flex-col items-center transition-all duration-1000 ease-in-out relative ${
+            appState === 'welcome' 
+                ? 'h-screen max-h-screen justify-center overflow-hidden p-0 md:p-0' 
+                : 'p-4 md:p-6 overflow-x-hidden'
         }`}>
             {/* Header Title */}
             {appState !== 'welcome' && (
@@ -217,32 +219,35 @@ export default function AppLayout() {
             )}
 
             {/* Main Interactive Screen */}
-            <main className={`w-full z-10 relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center transition-all duration-700 ease-in-out ${
-                appState === 'welcome' ? 'max-w-xl flex-1 justify-center' : 'max-w-4xl flex-1'
+            <main className={`w-full z-10 relative transition-all duration-1000 ease-in-out ${
+                appState === 'welcome' 
+                    ? 'h-screen w-screen absolute inset-0 flex items-center justify-center overflow-hidden' 
+                    : 'max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flex-1'
             }`}>
                 
                 {/* Left Column (Canvas container) wrapper */}
-                <div className={`flex flex-col gap-6 transition-all duration-700 ease-in-out w-full ${
+                <div className={`transition-all duration-1000 ease-in-out w-full ${
                     appState === 'welcome' 
-                        ? 'lg:col-span-12' 
-                        : 'lg:col-span-7'
+                        ? 'absolute inset-0 z-0 h-full' 
+                        : 'lg:col-span-7 h-[300px] sm:h-[380px] lg:h-[450px] relative'
                 }`}>
                     
                     {/* 3D Animation Arena */}
-                    <div className={`bg-white neo-box rounded-3xl p-4 flex flex-col justify-between relative bg-[radial-gradient(#e879f9_1px,transparent_1px)] [background-size:16px_16px] w-full transition-all duration-700 ease-in-out ${
+                    <div className={`bg-white relative bg-[radial-gradient(#e879f9_1px,transparent_1px)] [background-size:16px_16px] w-full h-full transition-all duration-1000 ease-in-out ${
                         appState === 'welcome'
-                            ? 'h-[250px] sm:h-[320px] lg:h-[360px]'
-                            : 'h-[300px] sm:h-[380px] lg:h-[450px]'
+                            ? 'border-0 rounded-none shadow-none p-0'
+                            : 'neo-box rounded-3xl p-4 flex flex-col justify-between'
                     }`}>
-                        <div className="absolute top-4 left-4 bg-purple-100 text-purple-800 text-xs px-3 py-1.5 rounded-full font-bold border-2 border-purple-200 z-20 shadow-sm select-none">
-                            {appState === 'welcome' && '💤 Shhh... Kotak pos sedang bobo siang...'}
-                            {appState === 'wake' && '⏰ Hoaamm! Kotak pos terbangun!'}
-                            {appState === 'idle' && '✉️ Arahkan kursor ke Kotak Pos!'}
-                            {appState === 'searching' && '🔍 Sedang mencari pesan...'}
-                            {appState === 'found' && (selectedMsgIndex !== null ? '📖 Membuka surat di depan layar...' : `🎉 Halaman ${currentPage} - Ada ${totalMessages} surat untuk ${lastSearchedName}!`)}
-                            {appState === 'empty' && '😿 Yah... kosong!'}
-                            {appState === 'success' && '🌟 Surat terkirim dengan sukses!'}
-                        </div>
+                        {appState !== 'welcome' && (
+                            <div className="absolute top-4 left-4 bg-purple-100 text-purple-800 text-xs px-3 py-1.5 rounded-full font-bold border-2 border-purple-200 z-20 shadow-sm select-none">
+                                {appState === 'wake' && '⏰ Hoaamm! Kotak pos terbangun!'}
+                                {appState === 'idle' && '✉️ Arahkan kursor ke Kotak Pos!'}
+                                {appState === 'searching' && '🔍 Sedang mencari pesan...'}
+                                {appState === 'found' && (selectedMsgIndex !== null ? '📖 Membuka surat di depan layar...' : `🎉 Halaman ${currentPage} - Ada ${totalMessages} surat untuk ${lastSearchedName}!`)}
+                                {appState === 'empty' && '😿 Yah... kosong!'}
+                                {appState === 'success' && '🌟 Surat terkirim dengan sukses!'}
+                            </div>
+                        )}
 
                         <div className="flex-1 w-full h-full flex items-center justify-center">
                             <CuteMailbox3D 
@@ -256,36 +261,38 @@ export default function AppLayout() {
                         </div>
                         
                         {/* Cute interactive indicator */}
-                        <div className="w-full text-center text-xs text-purple-500 font-bold mb-1 select-none z-20">
-                            {appState === 'welcome' ? '✨ Klik tombol di bawah untuk membangunkannya!' : (selectedMsgIndex !== null ? '💡 Klik tombol Tutup Surat di kanan untuk melepas surat!' : (appState === 'found' ? '💡 Klik surat melayang untuk membaca pesan!' : 'Sentuh atau gerakkan kursor untuk berinteraksi dengan dunia 3D'))}
-                        </div>
+                        {appState !== 'welcome' && (
+                            <div className="w-full text-center text-xs text-purple-500 font-bold mb-1 select-none z-20">
+                                {selectedMsgIndex !== null ? '💡 Klik tombol Tutup Surat di kanan untuk melepas surat!' : (appState === 'found' ? '💡 Klik surat melayang untuk membaca pesan!' : 'Sentuh atau gerakkan kursor untuk berinteraksi dengan dunia 3D')}
+                            </div>
+                        )}
                     </div>
-
-                    {/* Welcome Dialogue Card */}
-                    {appState === 'welcome' && (
-                        <div className="bg-gradient-to-br from-white via-purple-50 to-[#FDF4FF] neo-box rounded-3xl p-6 flex flex-col items-center text-center gap-3.5 border-4 border-text-primary animate-scale-up shadow-xl relative overflow-hidden w-full">
-                            <span className="bg-primary/10 text-primary border-2 border-primary/20 text-xs px-3.5 py-1 rounded-full font-bold uppercase tracking-wider select-none animate-pulse">
-                                📬 Pojok Surat Rahasia Gemas
-                            </span>
-                            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-text-primary leading-tight">
-                                Katakata 📬✨
-                            </h2>
-                            <p className="text-sm text-purple-700 font-bold max-w-sm leading-relaxed">
-                                Kirim pesan manis, doa lucu, atau kata-kata random untuk si dia secara rahasia! Bangunkan kotak pos untuk memulai 🌟
-                            </p>
-                            
-                            <button
-                                onClick={handleOpenMailbox}
-                                className="w-full sm:w-auto neo-btn bg-cta hover:bg-orange-600 text-white font-heading font-extrabold px-8 py-3.5 rounded-2xl flex items-center justify-center gap-3 text-lg cursor-pointer transform active:scale-95 hover:scale-102 transition-all shadow-md animate-bounce"
-                            >
-                                Bangunkan Kotak Pos ⏰💌
-                            </button>
-                        </div>
-                    )}
                 </div>
 
+                {/* Welcome Dialogue Card */}
+                {appState === 'welcome' && (
+                    <div className="absolute z-10 max-w-md w-full mx-4 bg-white/85 backdrop-blur-md border-4 border-text-primary neo-box rounded-3xl p-8 flex flex-col items-center text-center gap-4 shadow-2xl animate-scale-up">
+                        <span className="bg-primary/10 text-primary border-2 border-primary/20 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider select-none animate-pulse">
+                            📬 Pojok Surat Rahasia Gemas
+                        </span>
+                        <h2 className="font-heading text-3xl font-extrabold tracking-tight text-text-primary leading-tight">
+                            Katakata 📬✨
+                        </h2>
+                        <p className="text-sm text-purple-700 font-bold max-w-sm leading-relaxed">
+                            Kirim pesan manis, doa lucu, atau kata-kata random untuk si dia secara rahasia! Bangunkan kotak pos untuk memulai 🌟
+                        </p>
+                        
+                        <button
+                            onClick={handleOpenMailbox}
+                            className="w-full sm:w-auto neo-btn bg-cta hover:bg-orange-600 text-white font-heading font-extrabold px-8 py-3.5 rounded-2xl flex items-center justify-center gap-3 text-lg cursor-pointer transform active:scale-95 hover:scale-102 transition-all shadow-md animate-bounce"
+                        >
+                            Bangunkan Kotak Pos ⏰💌
+                        </button>
+                    </div>
+                )}
+
                 {/* Right Column: Interaction Interfaces */}
-                <div className={`flex flex-col gap-6 justify-center transition-all duration-700 ease-in-out ${
+                <div className={`flex flex-col gap-6 justify-center transition-all duration-1000 ease-in-out ${
                     appState === 'welcome'
                         ? 'lg:col-span-5 opacity-0 max-h-0 lg:max-h-none overflow-hidden pointer-events-none scale-95'
                         : 'lg:col-span-5 opacity-100 max-h-[1000px] lg:max-h-none scale-100'

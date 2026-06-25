@@ -1390,20 +1390,23 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
 
         animate();
 
-        // 18. Window Resize Handler
-        const handleResize = () => {
+        // 18. Resize Observer for dynamic container changes (smooth transitions)
+        const resizeObserver = new ResizeObserver(() => {
             if (!mountRef.current) return;
             const w = mountRef.current.clientWidth;
             const h = mountRef.current.clientHeight;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
-        };
-        window.addEventListener('resize', handleResize);
+        });
+        
+        if (mountRef.current) {
+            resizeObserver.observe(mountRef.current);
+        }
 
         // 19. Cleanup
         return () => {
-            window.removeEventListener('resize', handleResize);
+            resizeObserver.disconnect();
             if (renderer.domElement && renderer.domElement.parentNode) {
                 renderer.domElement.parentNode.removeChild(renderer.domElement);
             }
