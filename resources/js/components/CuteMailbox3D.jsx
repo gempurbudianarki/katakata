@@ -798,19 +798,22 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
             const targetCamPos = new THREE.Vector3();
             const targetLookAt = new THREE.Vector3();
 
+            const aspect = camera.aspect || 1;
+            const zoomFactor = aspect < 1 ? Math.min(1.4, 1.15 / aspect) : 1.0;
+
             if (targetReadingIndex.current !== null) {
-                targetCamPos.set(0, 0.62, 3.4);
+                targetCamPos.set(0, 0.62 * (aspect < 1 ? 1.05 : 1.0), 3.4 * (aspect < 1 ? Math.min(1.25, 1.1 / aspect) : 1.0));
                 targetLookAt.set(0, 0.38, 1.8);
             } else if (targetState.current === 'welcome') {
                 // Compose mailbox slightly higher to avoid bottom overlay card
-                targetCamPos.set(0, 0.95, 3.8);
+                targetCamPos.set(0, 0.95, 3.8 * zoomFactor);
                 targetLookAt.set(0, 0.22, 0.5);
             } else if (targetState.current === 'wake') {
                 // Wide stable camera for the backflip animation
-                targetCamPos.set(0, 1.1, 5.2);
+                targetCamPos.set(0, 1.1, 5.2 * zoomFactor);
                 targetLookAt.set(0, 0.1, 0);
             } else {
-                targetCamPos.set(mouse.current.x * 0.2, 1.1 + mouse.current.y * 0.15, 5.2);
+                targetCamPos.set(mouse.current.x * 0.2, 1.1 + mouse.current.y * 0.15, 5.2 * zoomFactor);
                 targetLookAt.set(mouse.current.x * 0.15, 0.1 + mouse.current.y * 0.12, 0);
             }
 
