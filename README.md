@@ -6,14 +6,16 @@
 
 ## 🎨 Konsep & Alur Pengguna (User Experience)
 
-1.  **Fase Pencarian (Idle):**
-    Pengunjung disambut oleh karakter kotak pos 3D interaktif yang lucu (dilengkapi dengan kaki belang, sepatu kuning, mulut tersenyum, dan mata bulat yang terus mengikuti pergerakan kursor atau sentuhan layar). Pengguna mengetik nama (misal: "Budi") pada input pencarian.
-2.  **Fase Surat Ditemukan (Found):**
-    Jika ada pesan untuk nama tersebut, kotak pos akan membuka pintunya secara otomatis, benderanya naik, dan surat-surat 3D berwarna-warni pastel dengan **sayap yang mengepak lembut** akan terbang keluar melayang di sekitarnya. Pengguna bisa mengklik surat yang terbang untuk membaca detail pesan. Di bagian kanan, daftar pesan ditampilkan sebagai **kartu memo kertas scrapbook** dengan dekorasi selotip (*washi tape*) yang lucu.
-3.  **Fase Hasil Kosong (Empty):**
-    Jika tidak ada pesan, karakter kotak pos akan menampilkan ekspresi sedih (benderanya turun, mulut cemberut, tubuh bergetar kebingungan, dan **meneteskan bulir air mata biru**), lalu memunculkan ajakan menulis pesan baru untuk nama tersebut.
-4.  **Fase Pengiriman (Success):**
-    Pengguna dapat mengirim pesan baru. Setelah tombol "Kirim" ditekan, kotak pos akan melakukan gerakan **lompat gembira (squash-and-stretch bounce)** disertai **ledakan konfeti warna-warni** yang meriah sebagai tanda sukses.
+1.  **Fase Selamat Datang (Welcome Screen):**
+    Pengguna disuguhi halaman sambutan bergaya *Flat Vector* kustom (amplop SVG lucu dengan animasi goyang dan warna pastel serasi) yang sangat cepat, presisi, dan sepenuhnya responsif di layar ponsel maupun laptop tanpa adanya lagging atau pemotongan elemen.
+2.  **Fase Pencarian (Idle):**
+    Setelah menekan "Buka Kotak Pos", pengunjung disambut oleh karakter kotak pos 3D interaktif yang lucu. Mata bulatnya terus mengikuti pergerakan kursor atau sentuhan layar. Kamera 3D mendeteksi aspek rasio layar secara dinamis (Melakukan *Auto-Zoom Out* di orientasi potret/HP agar kotak pos tidak terpotong di samping).
+3.  **Fase Surat Ditemukan (Found):**
+    Jika ada pesan untuk nama tersebut, kotak pos membuka pintunya, benderanya naik, dan surat-surat 3D bersayap melayang di sekitarnya. Daftar pesan ditampilkan di bagian kanan sebagai **kartu memo kertas scrapbook** bermargin presisi. Pengguna dapat membaca detail surat lewat **RPG dialogue box** di bagian bawah yang aman dari risiko kepotong/luap (dilengkapi scrollbar internal & tutup cepat dengan tap backdrop).
+4.  **Fase Hasil Kosong (Empty):**
+    Jika tidak ada pesan, karakter kotak pos menampilkan ekspresi sedih (cemberut, bergetar, dan meneteskan bulir air mata biru), lalu mengajak pengguna menulis pesan baru untuk nama tersebut.
+5.  **Fase Pengiriman (Success):**
+    Pengguna dapat mengirim pesan baru. Setelah tombol "Kirim" ditekan, kotak pos melakukan gerakan **lompat gembira (backflip bounce)** disertai **ledakan konfeti warna-warni** yang meriah.
 
 ---
 
