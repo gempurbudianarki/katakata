@@ -219,17 +219,17 @@ export default function AppLayout() {
             )}
 
             {/* Main Interactive Screen */}
-            <main className={`w-full z-10 relative transition-all duration-1000 ease-in-out ${
+            <main className={`w-full z-10 relative flex transition-all duration-1000 ease-in-out ${
                 appState === 'welcome' 
-                    ? 'h-screen w-screen absolute inset-0 flex items-center justify-center overflow-hidden' 
-                    : 'max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flex-1'
+                    ? 'h-screen w-screen flex flex-col items-center justify-center overflow-hidden' 
+                    : 'max-w-4xl flex-col lg:flex-row gap-8 items-center flex-1'
             }`}>
                 
                 {/* Left Column (Canvas container) wrapper */}
-                <div className={`transition-all duration-1000 ease-in-out w-full ${
+                <div className={`relative transition-all duration-1000 ease-in-out w-full ${
                     appState === 'welcome' 
-                        ? 'absolute inset-0 z-0 h-full' 
-                        : 'lg:col-span-7 h-[300px] sm:h-[380px] lg:h-[450px] relative'
+                        ? 'h-full flex-1' 
+                        : 'w-full lg:w-[58%] h-[300px] sm:h-[380px] lg:h-[450px]'
                 }`}>
                     
                     {/* 3D Animation Arena */}
@@ -269,16 +269,16 @@ export default function AppLayout() {
                     </div>
                 </div>
 
-                {/* Welcome Dialogue Card */}
+                {/* Welcome Dialogue Card (Bottom Aligned for RPG Cinematic look) */}
                 {appState === 'welcome' && (
-                    <div className="absolute z-10 max-w-md w-full mx-4 bg-white/85 backdrop-blur-md border-4 border-text-primary neo-box rounded-3xl p-8 flex flex-col items-center text-center gap-4 shadow-2xl animate-scale-up">
+                    <div className="absolute bottom-6 md:bottom-12 z-25 max-w-lg w-full mx-4 bg-white/85 backdrop-blur-md border-4 border-text-primary neo-box rounded-3xl p-6 md:p-8 flex flex-col items-center text-center gap-3.5 shadow-2xl animate-scale-up">
                         <span className="bg-primary/10 text-primary border-2 border-primary/20 text-xs px-3.5 py-1.5 rounded-full font-bold uppercase tracking-wider select-none animate-pulse">
                             📬 Pojok Surat Rahasia Gemas
                         </span>
                         <h2 className="font-heading text-3xl font-extrabold tracking-tight text-text-primary leading-tight">
                             Katakata 📬✨
                         </h2>
-                        <p className="text-sm text-purple-700 font-bold max-w-sm leading-relaxed">
+                        <p className="text-sm text-purple-700 font-bold max-w-md leading-relaxed">
                             Kirim pesan manis, doa lucu, atau kata-kata random untuk si dia secara rahasia! Bangunkan kotak pos untuk memulai 🌟
                         </p>
                         
@@ -294,8 +294,8 @@ export default function AppLayout() {
                 {/* Right Column: Interaction Interfaces */}
                 <div className={`flex flex-col gap-6 justify-center transition-all duration-1000 ease-in-out ${
                     appState === 'welcome'
-                        ? 'lg:col-span-5 opacity-0 max-h-0 lg:max-h-none overflow-hidden pointer-events-none scale-95'
-                        : 'lg:col-span-5 opacity-100 max-h-[1000px] lg:max-h-none scale-100'
+                        ? 'w-0 h-0 opacity-0 overflow-hidden pointer-events-none scale-95'
+                        : 'w-full lg:w-[38%] opacity-100 scale-100'
                 }`}>
                     
                     {/* State: Idle / Search Entry */}

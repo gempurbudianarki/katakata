@@ -802,9 +802,9 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 targetCamPos.set(0, 0.62, 3.4);
                 targetLookAt.set(0, 0.38, 1.8);
             } else if (targetState.current === 'welcome') {
-                // Centered close up for sleep snoring state
-                targetCamPos.set(0, 0.85, 3.8);
-                targetLookAt.set(0, 0.35, 0.5);
+                // Compose mailbox slightly higher to avoid bottom overlay card
+                targetCamPos.set(0, 0.95, 3.8);
+                targetLookAt.set(0, 0.22, 0.5);
             } else if (targetState.current === 'wake') {
                 // Wide stable camera for the backflip animation
                 targetCamPos.set(0, 1.1, 5.2);
