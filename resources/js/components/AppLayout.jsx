@@ -11,8 +11,8 @@ export default function AppLayout() {
     const [hasMore, setHasMore] = useState(false);
     const [totalMessages, setTotalMessages] = useState(0);
     
-    // UI flow states: 'idle' | 'searching' | 'found' | 'empty' | 'success'
-    const [appState, setAppState] = useState('idle');
+    // UI flow states: 'welcome' | 'wake' | 'idle' | 'searching' | 'found' | 'empty' | 'success'
+    const [appState, setAppState] = useState('welcome');
     const [loading, setLoading] = useState(false);
     
     // Active message index (if an envelope is clicked)
@@ -177,7 +177,7 @@ export default function AppLayout() {
             {/* Header Title */}
             <header className="w-full max-w-4xl flex justify-between items-center py-4 mb-6 z-10">
                 <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => {
-                    setAppState('idle');
+                    setAppState('welcome');
                     setSearchQuery('');
                     setSelectedMsgIndex(null);
                     setShowWriteForm(false);
@@ -194,50 +194,89 @@ export default function AppLayout() {
                     </div>
                 </div>
                 
-                <button 
-                    onClick={() => triggerNewMessageForm('')}
-                    className="neo-btn bg-cta text-white font-heading font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm md:text-base hover:bg-orange-600 cursor-pointer"
-                >
-                    <Send className="w-4 h-4" />
-                    Kirim Pesan
-                </button>
+                {appState !== 'welcome' && appState !== 'wake' && (
+                    <button 
+                        onClick={() => triggerNewMessageForm('')}
+                        className="neo-btn bg-cta text-white font-heading font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm md:text-base hover:bg-orange-600 cursor-pointer animate-fade-in"
+                    >
+                        <Send className="w-4 h-4" />
+                        Kirim Pesan
+                    </button>
+                )}
             </header>
 
             {/* Main Interactive Screen */}
-            <main className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flex-1 z-10">
+            <main className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flex-1 z-10 relative">
                 
-                {/* Left Column: 3D Animation Arena */}
-                <div className="lg:col-span-7 bg-white neo-box rounded-3xl p-4 h-[300px] sm:h-[380px] lg:h-[450px] flex flex-col justify-between relative bg-[radial-gradient(#e879f9_1px,transparent_1px)] [background-size:16px_16px]">
-                    <div className="absolute top-4 left-4 bg-purple-100 text-purple-800 text-xs px-3 py-1.5 rounded-full font-bold border-2 border-purple-200 z-20 shadow-sm select-none">
-                        {appState === 'idle' && '✉️ Arahkan kursor ke Kotak Pos!'}
-                        {appState === 'searching' && '🔍 Sedang mencari pesan...'}
-                        {appState === 'found' && (selectedMsgIndex !== null ? '📖 Membuka surat di depan layar...' : `🎉 Halaman ${currentPage} - Ada ${totalMessages} surat untuk ${lastSearchedName}!`)}
-                        {appState === 'empty' && '😿 Yah... kosong!'}
-                        {appState === 'success' && '🌟 Surat terkirim dengan sukses!'}
+                {/* Left Column (Canvas container) wrapper */}
+                <div className={`flex flex-col gap-6 transition-all duration-700 ease-in-out ${
+                    appState === 'welcome' 
+                        ? 'lg:col-span-12 max-w-xl mx-auto w-full' 
+                        : 'lg:col-span-7 w-full'
+                }`}>
+                    
+                    {/* 3D Animation Arena */}
+                    <div className="bg-white neo-box rounded-3xl p-4 h-[300px] sm:h-[380px] lg:h-[450px] flex flex-col justify-between relative bg-[radial-gradient(#e879f9_1px,transparent_1px)] [background-size:16px_16px] w-full">
+                        <div className="absolute top-4 left-4 bg-purple-100 text-purple-800 text-xs px-3 py-1.5 rounded-full font-bold border-2 border-purple-200 z-20 shadow-sm select-none">
+                            {appState === 'welcome' && '💤 Shhh... Kotak pos sedang bobo siang...'}
+                            {appState === 'wake' && '⏰ Hoaamm! Kotak pos terbangun!'}
+                            {appState === 'idle' && '✉️ Arahkan kursor ke Kotak Pos!'}
+                            {appState === 'searching' && '🔍 Sedang mencari pesan...'}
+                            {appState === 'found' && (selectedMsgIndex !== null ? '📖 Membuka surat di depan layar...' : `🎉 Halaman ${currentPage} - Ada ${totalMessages} surat untuk ${lastSearchedName}!`)}
+                            {appState === 'empty' && '😿 Yah... kosong!'}
+                            {appState === 'success' && '🌟 Surat terkirim dengan sukses!'}
+                        </div>
+
+                        <div className="flex-1 w-full h-full flex items-center justify-center">
+                            <CuteMailbox3D 
+                                state={appState} 
+                                messages={messages} 
+                                onSelectMessage={(idx) => setSelectedMsgIndex(idx)}
+                                selectedMessageIndex={selectedMsgIndex}
+                                hasMore={hasMore}
+                                triggerReset={triggerReset}
+                            />
+                        </div>
+                        
+                        {/* Cute interactive indicator */}
+                        <div className="w-full text-center text-xs text-purple-500 font-bold mb-1 select-none z-20">
+                            {appState === 'welcome' ? '✨ Klik tombol di bawah untuk membangunkannya!' : (selectedMsgIndex !== null ? '💡 Klik tombol Tutup Surat di kanan untuk melepas surat!' : (appState === 'found' ? '💡 Klik surat melayang untuk membaca pesan!' : 'Sentuh atau gerakkan kursor untuk berinteraksi dengan dunia 3D'))}
+                        </div>
                     </div>
 
-                    <div className="flex-1 w-full h-full flex items-center justify-center">
-                        <CuteMailbox3D 
-                            state={appState} 
-                            messages={messages} 
-                            onSelectMessage={(idx) => setSelectedMsgIndex(idx)}
-                            selectedMessageIndex={selectedMsgIndex}
-                            hasMore={hasMore}
-                            triggerReset={triggerReset}
-                        />
-                    </div>
-                    
-                    {/* Cute interactive indicator */}
-                    <div className="w-full text-center text-xs text-purple-500 font-bold mb-1 select-none z-20">
-                        {selectedMsgIndex !== null ? '💡 Klik tombol Tutup Surat di kanan untuk melepas surat!' : (appState === 'found' ? '💡 Klik surat melayang untuk membaca pesan!' : 'Sentuh atau gerakkan kursor untuk berinteraksi dengan dunia 3D')}
-                    </div>
+                    {/* Welcome Dialogue Card */}
+                    {appState === 'welcome' && (
+                        <div className="bg-white neo-box rounded-3xl p-6 flex flex-col items-center text-center gap-4 border-4 border-text-primary">
+                            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-text-primary">
+                                Katakata 📬✨
+                            </h2>
+                            <p className="text-sm md:text-base text-purple-700 font-bold max-w-sm">
+                                Pojok surat rahasia gemoy & misterius. Temukan pesan lucu dari temanmu atau sampaikan kata-kata random sekarang!
+                            </p>
+                            <button
+                                onClick={() => {
+                                    setAppState('wake');
+                                    setTimeout(() => {
+                                        setAppState('idle');
+                                    }, 1800);
+                                }}
+                                className="w-full sm:w-auto neo-btn bg-cta text-white font-heading font-extrabold px-8 py-4 rounded-2xl flex items-center justify-center gap-3 text-lg hover:bg-orange-600 cursor-pointer animate-pulse"
+                            >
+                                Buka Kotak Pos 💌
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {/* Right Column: Interaction Interfaces */}
-                <div className="lg:col-span-5 flex flex-col gap-6 justify-center">
+                <div className={`flex flex-col gap-6 justify-center transition-all duration-700 ease-in-out ${
+                    appState === 'welcome'
+                        ? 'lg:col-span-5 opacity-0 max-h-0 lg:max-h-none overflow-hidden pointer-events-none scale-95'
+                        : 'lg:col-span-5 opacity-100 max-h-[1000px] lg:max-h-none scale-100'
+                }`}>
                     
                     {/* State: Idle / Search Entry */}
-                    {appState === 'idle' && (
+                    {(appState === 'idle' || appState === 'wake') && (
                         <div className="bg-white neo-box rounded-3xl p-6 flex flex-col gap-5">
                             <h2 className="font-heading text-2xl font-bold leading-tight">
                                 Ada pesan rahasia buat kamu? 🤔

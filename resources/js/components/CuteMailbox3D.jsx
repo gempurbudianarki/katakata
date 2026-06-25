@@ -22,6 +22,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
     const butterflyWingLRef = useRef(null);
     const butterflyWingRRef = useRef(null);
     const treeGroupRef = useRef(null);
+    const zzzParticlesRef = useRef([]);
     
     // Refs for camera lerping
     const currentLookAtRef = useRef(new THREE.Vector3(0, 0.1, 0));
@@ -45,7 +46,8 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         bounceTime: 0,
         blinkTimer: 0,
         tearTimer: 0,
-        confettiTimer: 0
+        confettiTimer: 0,
+        zzzTimer: 0
     });
 
     // Update target references
@@ -230,7 +232,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         renderer.setSize(width, height);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         
-        // FAKE SHADOWS APPLIED: Disable real dynamic shadow map rendering to tarnish glTexStorage2D & PCFShadowMap errors.
+        // FAKE SHADOWS APPLIED: Disable real dynamic shadow maps
         renderer.shadowMap.enabled = false; 
         currentMount.appendChild(renderer.domElement);
 
@@ -238,7 +240,6 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         const ambientLight = new THREE.AmbientLight(0xfff5ff, 1.1);
         scene.add(ambientLight);
 
-        // Lights are direct and simple (no dynamic shadow computations)
         const dirLight = new THREE.DirectionalLight(0xffffff, 1.4);
         dirLight.position.set(5, 8, 5);
         scene.add(dirLight);
@@ -268,7 +269,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         const woodMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }); // brown wood trunk
         const greenFoliageMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 }); // bright green foliage
         
-        // Flat shadow decal material: cartoon flat shadow (soft green-600 overlay on green-300 grass)
+        // Flat shadow decal material: cartoon flat shadow
         const shadowDecalMat = new THREE.MeshBasicMaterial({
             color: 0x15803d,
             transparent: true,
@@ -443,7 +444,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         flagPlate.position.set(0, 0.5, 0);
         flagPivot.add(flagPlate);
 
-        // Cute Heart on side
+        // Cute Heart Deco
         const heartDeco = new THREE.Group();
         heartDeco.position.set(0.61, 0.35, -0.3);
         heartDeco.rotation.y = Math.PI / 2;
@@ -470,7 +471,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         scene.add(envelopesGroup);
         envelopesGroupRef.current = envelopesGroup;
 
-        // 10. ENVIRONMENT DECORATIONS
+        // 10. Environment Objects
         
         // Grass Terrain Base
         const grassGeom = new THREE.CylinderGeometry(1.9, 1.9, 0.12, 32);
@@ -478,12 +479,12 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
         grassBase.position.y = -1.55;
         scene.add(grassBase);
 
-        // FAKE DECAL SHADOWS (Flat circles placed on grass terrain base for cartoon styling)
+        // FAKE DECAL SHADOWS (Soft circle overlays)
         
         // 1. Post Shadow Decal
         const postShadow = new THREE.Mesh(new THREE.CircleGeometry(0.24, 16), shadowDecalMat);
         postShadow.rotation.x = -Math.PI / 2;
-        postShadow.position.set(0, -1.48, 0); // slightly above grass top
+        postShadow.position.set(0, -1.48, 0); 
         scene.add(postShadow);
 
         // 2. Tree Shadow Decal
@@ -603,34 +604,29 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
 
         lettersPileGroup.add(p1, p2, p3);
 
-        // 11. 3D WINDMILL ITEM (Kincir Angin Gemas)
+        // 11. 3D WINDMILL ITEM (Kincir Angin)
         const windmillGroup = new THREE.Group();
         windmillGroup.position.set(1.4, -1.5, -0.8);
         scene.add(windmillGroup);
 
-        // Windmill Tower (cylinder base)
         const windmillTower = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.9, 12), secondaryMat);
         windmillTower.position.y = 0.45;
         windmillGroup.add(windmillTower);
 
-        // Windmill Cap
         const windmillCap = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12, 0, Math.PI * 2, 0, Math.PI / 2), primaryMat);
         windmillCap.position.y = 0.9;
-        windmillCap.rotation.x = -Math.PI / 6; // slightly tilted back
+        windmillCap.rotation.x = -Math.PI / 6; 
         windmillGroup.add(windmillCap);
 
-        // Blades group (spins)
         const bladesGroup = new THREE.Group();
-        bladesGroup.position.set(1.4, -0.6, -0.65); // aligned at the top-front of tower
+        bladesGroup.position.set(1.4, -0.6, -0.65); 
         scene.add(bladesGroup);
         windmillBladesRef.current = bladesGroup;
 
-        // Central hub
         const bladesHub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.05, 8), darkMat);
         bladesHub.rotation.x = Math.PI / 2;
         bladesGroup.add(bladesHub);
 
-        // 4 blades
         for (let i = 0; i < 4; i++) {
             const bladePivot = new THREE.Group();
             bladePivot.rotation.z = (i / 4) * Math.PI * 2;
@@ -639,18 +635,18 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
             stick.position.y = 0.21;
             bladePivot.add(stick);
 
-            const sail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.28, 0.004), whiteMat);
+            const sail = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.28, 0.002), whiteMat);
             sail.position.set(0.038, 0.24, 0.002);
             bladePivot.add(sail);
 
             bladesGroup.add(bladePivot);
         }
 
-        // 12. WOODEN FENCE (Pagar Kayu)
+        // 12. WOODEN FENCE
         const fenceGroup = new THREE.Group();
         scene.add(fenceGroup);
 
-        const fenceMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.9 }); // soft yellow-200 wood
+        const fenceMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.9 });
         const fencePostGeom = new THREE.BoxGeometry(0.035, 0.35, 0.035);
         const fenceRailGeom = new THREE.BoxGeometry(0.65, 0.025, 0.015);
 
@@ -670,24 +666,21 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
             fenceGroup.add(rail1, rail2);
         }
 
-        // 13. ANIMATED BUTTERFLY 3D (Kupu-kupu)
+        // 13. ANIMATED BUTTERFLY 3D
         const butterflyGroup = new THREE.Group();
         butterflyGroup.position.set(0, 0.2, 0);
         scene.add(butterflyGroup);
         butterflyGroupRef.current = butterflyGroup;
 
-        // Butterfly body
         const bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.07, 8), darkMat);
         butterflyGroup.add(bBody);
 
-        // Left wing
         const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.002), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
         wingL.position.set(-0.026, 0.01, 0);
         wingL.rotation.y = 0.2;
         butterflyGroup.add(wingL);
         butterflyWingLRef.current = wingL;
 
-        // Right wing
         const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.002), new THREE.MeshBasicMaterial({ color: 0xfb7185 }));
         wingR.position.set(0.026, 0.01, 0);
         wingR.rotation.y = -0.2;
@@ -801,13 +794,21 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
             const delta = Math.min((currentTime - prevTime) * 0.001, 0.1); 
             prevTime = currentTime;
 
-            // Handle cinematic camera positioning
+            // Handle cinematic camera positioning based on welcome / reading states
             const targetCamPos = new THREE.Vector3();
             const targetLookAt = new THREE.Vector3();
 
             if (targetReadingIndex.current !== null) {
                 targetCamPos.set(0, 0.62, 3.4);
                 targetLookAt.set(0, 0.38, 1.8);
+            } else if (targetState.current === 'welcome') {
+                // Centered close up for sleep snoring state
+                targetCamPos.set(0, 0.85, 3.8);
+                targetLookAt.set(0, 0.35, 0.5);
+            } else if (targetState.current === 'wake') {
+                // Wide stable camera for the backflip animation
+                targetCamPos.set(0, 1.1, 5.2);
+                targetLookAt.set(0, 0.1, 0);
             } else {
                 targetCamPos.set(mouse.current.x * 0.2, 1.1 + mouse.current.y * 0.15, 5.2);
                 targetLookAt.set(mouse.current.x * 0.15, 0.1 + mouse.current.y * 0.12, 0);
@@ -837,19 +838,68 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
             } else if (targetState.current === 'success') {
                 targetLid = 0;
                 targetFlag = -Math.PI / 2; 
+            } else if (targetState.current === 'wake') {
+                targetLid = -1.8;
+                // Spin flag continuously during wake state!
+                animState.current.flagRotation -= 12 * delta;
             } else {
                 targetLid = 0;
                 targetFlag = 0;
             }
 
             animState.current.lidRotation += (targetLid - animState.current.lidRotation) * 0.12;
-            animState.current.flagRotation += (targetFlag - animState.current.flagRotation) * 0.12;
+            if (targetState.current !== 'wake') {
+                animState.current.flagRotation += (targetFlag - animState.current.flagRotation) * 0.12;
+            }
 
             if (doorPivotRef.current) doorPivotRef.current.rotation.x = animState.current.lidRotation;
             if (flagPivotRef.current) flagPivotRef.current.rotation.z = animState.current.flagRotation;
 
-            // Eye Tracking
-            if (targetReadingIndex.current === null) {
+            // Eye Tracking / Closed Sleeping eyes
+            if (targetState.current === 'welcome') {
+                // Closed eyes
+                if (eyeLRef.current) eyeLRef.current.scale.y = 0.04;
+                if (eyeRRef.current) eyeRRef.current.scale.y = 0.04;
+                if (pupilLRef.current) pupilLRef.current.scale.set(0, 0, 0);
+                if (pupilRRef.current) pupilRRef.current.scale.set(0, 0, 0);
+                if (browLRef.current) {
+                    browLRef.current.rotation.z = 0.05;
+                    browLRef.current.position.y = 0.11;
+                }
+                if (browRRef.current) {
+                    browRRef.current.rotation.z = -0.05;
+                    browRRef.current.position.y = 0.11;
+                }
+                if (mouthRef.current) {
+                    // Small sleeping snore mouth
+                    mouthRef.current.rotation.z = Math.PI;
+                    mouthRef.current.scale.set(0.65, 0.4, 1.0);
+                }
+            } else if (targetState.current === 'wake') {
+                // Surprised eyes (wide open)
+                if (eyeLRef.current) eyeLRef.current.scale.y = 1.3;
+                if (eyeRRef.current) eyeRRef.current.scale.y = 1.3;
+                if (pupilLRef.current) pupilLRef.current.scale.set(1.2, 1.2, 0.2);
+                if (pupilRRef.current) pupilRRef.current.scale.set(1.2, 1.2, 0.2);
+                if (browLRef.current) {
+                    browLRef.current.rotation.z = -0.2;
+                    browLRef.current.position.y = 0.18;
+                }
+                if (browRRef.current) {
+                    browRRef.current.rotation.z = 0.2;
+                    browRRef.current.position.y = 0.18;
+                }
+                if (mouthRef.current) {
+                    // Open surprised mouth (O shape)
+                    mouthRef.current.rotation.z = 0;
+                    mouthRef.current.scale.set(0.8, 0.8, 1);
+                }
+            } else if (targetReadingIndex.current === null) {
+                // Normal Eye Tracking awake state
+                if (pupilLRef.current) pupilLRef.current.scale.set(1, 1, 0.2);
+                if (pupilRRef.current) pupilRRef.current.scale.set(1, 1, 0.2);
+                if (mouthRef.current) mouthRef.current.scale.set(1, 1, 1);
+
                 const lookTargetX = mouse.current.x * 0.08;
                 const lookTargetY = mouse.current.y * 0.08;
                 if (pupilLRef.current) {
@@ -861,6 +911,11 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                     pupilRRef.current.position.y = lookTargetY;
                 }
             } else {
+                // Look straight at reading letter
+                if (pupilLRef.current) pupilLRef.current.scale.set(1, 1, 0.2);
+                if (pupilRRef.current) pupilRRef.current.scale.set(1, 1, 0.2);
+                if (mouthRef.current) mouthRef.current.scale.set(1, 1, 1);
+
                 if (pupilLRef.current) {
                     pupilLRef.current.position.x += ( -0.22 - pupilLRef.current.position.x ) * 0.1;
                     pupilLRef.current.position.y += ( 0 - pupilLRef.current.position.y ) * 0.1;
@@ -871,21 +926,23 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 }
             }
 
-            // Blinking Eyes
-            animState.current.blinkTimer += delta;
-            let eyeScaleY = 1.0;
-            if (animState.current.blinkTimer > 3.0) {
-                if (animState.current.blinkTimer < 3.12) {
-                    eyeScaleY = 0.05;
-                } else {
-                    animState.current.blinkTimer = Math.random() * 0.8;
+            // Blinking Eyes (Only when not sleeping or waking)
+            if (targetState.current !== 'welcome' && targetState.current !== 'wake') {
+                animState.current.blinkTimer += delta;
+                let eyeScaleY = 1.0;
+                if (animState.current.blinkTimer > 3.0) {
+                    if (animState.current.blinkTimer < 3.12) {
+                        eyeScaleY = 0.05;
+                    } else {
+                        animState.current.blinkTimer = Math.random() * 0.8;
+                    }
                 }
+                if (eyeLRef.current) eyeLRef.current.scale.y = eyeScaleY;
+                if (eyeRRef.current) eyeRRef.current.scale.y = eyeScaleY;
             }
-            if (eyeLRef.current) eyeLRef.current.scale.y = eyeScaleY;
-            if (eyeRRef.current) eyeRRef.current.scale.y = eyeScaleY;
 
             // Eyebrows and Mouth Expressions
-            if (browLRef.current && browRRef.current && mouthRef.current) {
+            if (targetState.current !== 'welcome' && targetState.current !== 'wake' && browLRef.current && browRRef.current && mouthRef.current) {
                 if (targetState.current === 'empty') {
                     browLRef.current.rotation.z = 0.3;
                     browLRef.current.position.y = 0.15;
@@ -907,9 +964,18 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 }
             }
 
-            // Shaking Mailbox (Empty state)
+            // Sleeping Breathing + Snoring Head Wobble (Welcome State)
             if (mailboxBodyRef.current) {
-                if (targetState.current === 'empty') {
+                if (targetState.current === 'welcome') {
+                    // Breathing kembang-kempis sinusoidal scale
+                    const breath = 1.0 + Math.sin(elapsedTime * 1.8) * 0.024;
+                    mailboxBodyRef.current.scale.set(1.0 / Math.sqrt(breath), breath, 1.0 / Math.sqrt(breath));
+                    
+                    // Slow head tilt snoring wiggle
+                    mailboxBodyRef.current.rotation.z = Math.sin(elapsedTime * 0.9) * 0.015;
+                    mailboxBodyRef.current.rotation.y = Math.cos(elapsedTime * 0.9) * 0.01;
+                } else if (targetState.current === 'empty') {
+                    // Shaking Mailbox (Empty state)
                     animState.current.shakeTime += delta;
                     mailboxBodyRef.current.rotation.y = Math.sin(animState.current.shakeTime * 24) * 0.08;
                     mailboxBodyRef.current.rotation.z = Math.cos(animState.current.shakeTime * 20) * 0.03;
@@ -919,17 +985,15 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 }
             }
 
-            // Bounce & COMPLETE 3D BACKFLIP Spin (Success state)
-            if (mailboxBodyRef.current) {
-                if (targetState.current === 'success') {
+            // Bounce & COMPLETE 3D BACKFLIP Spin (Success / Wake state)
+            if (mailboxBodyRef.current && targetState.current !== 'welcome') {
+                if (targetState.current === 'success' || targetState.current === 'wake') {
                     if (animState.current.bounceTime === 0) {
                         animState.current.bounceTime = elapsedTime;
                     }
                     const diff = elapsedTime - animState.current.bounceTime;
                     if (diff < 1.8) {
                         mailboxBodyRef.current.position.y = Math.abs(Math.sin(diff * Math.PI * 1.5)) * 0.55;
-                        
-                        // Spectacular backflip rotation on X & spin on Y!
                         mailboxBodyRef.current.rotation.x = -diff * Math.PI * 1.1; 
                         mailboxBodyRef.current.rotation.y = diff * Math.PI * 1.1;
                         
@@ -957,12 +1021,12 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 treeGroupRef.current.rotation.x = Math.cos(elapsedTime * 0.8) * 0.015;
             }
 
-            // Swaying Windmill Blades (Rotates slowly)
+            // Swaying Windmill Blades
             if (windmillBladesRef.current) {
                 windmillBladesRef.current.rotation.z += 0.8 * delta;
             }
 
-            // Flapping Butterfly & Flight Trajectory around the center
+            // Flapping Butterfly & Flight Trajectory
             if (butterflyGroupRef.current && butterflyWingLRef.current && butterflyWingRRef.current) {
                 const flyRadius = 1.1;
                 const flySpeed = 1.2;
@@ -980,7 +1044,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 butterflyWingRRef.current.rotation.y = -flap - 0.2;
             }
 
-            // Animate backgrounds clouds drift with sinusoidal up-down wave
+            // Animate background clouds
             cloudsRef.current.forEach(cloud => {
                 cloud.group.position.x += cloud.speed * delta;
                 cloud.group.position.y = cloud.group.position.y + Math.sin(elapsedTime * 1.5 + cloud.speed) * 0.08 * delta;
@@ -1006,7 +1070,7 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
             if (flowerPetalR2) flowerPetalR2.rotation.y -= 0.5 * delta;
             if (flowerPetalR3) flowerPetalR3.rotation.y += 0.3 * delta;
 
-            // Letters pile dynamic scaling & Shadow decal scaling LERP
+            // Letters pile dynamic scaling
             if (lettersPileRef.current) {
                 const targetPileScale = hasMore ? 1.0 : 0.0;
                 const currentScale = lettersPileRef.current.scale.x;
@@ -1101,6 +1165,120 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                         ud.letterSheet.position.y += (0 - ud.letterSheet.position.y) * 0.12;
                         ud.letterSheet.scale.y += (0.01 - ud.letterSheet.scale.y) * 0.12;
                     }
+                }
+            });
+
+            // Snoring "Zzz" 3D Particles melayang (Welcome State)
+            if (targetState.current === 'welcome') {
+                animState.current.zzzTimer += delta;
+                if (animState.current.zzzTimer > 1.1) {
+                    animState.current.zzzTimer = 0;
+
+                    // Assemble a 3D letter "Z" mesh using 3 boxes
+                    const createZMesh = () => {
+                        const zGroup = new THREE.Group();
+                        const zMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.8 });
+                        
+                        const barGeom = new THREE.BoxGeometry(0.08, 0.016, 0.008);
+                        const top = new THREE.Mesh(barGeom, zMat);
+                        top.position.y = 0.04;
+                        
+                        const bot = new THREE.Mesh(barGeom, zMat);
+                        bot.position.y = -0.04;
+                        
+                        const diag = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.1, 0.008), zMat);
+                        diag.rotation.z = -Math.PI / 4;
+                        
+                        zGroup.add(top, bot, diag);
+                        return zGroup;
+                    };
+
+                    const zMesh = createZMesh();
+                    // Spawn from the top of the mailbox
+                    zMesh.position.set(0.05 + (Math.random() - 0.5) * 0.1, 0.95, 0.65);
+                    scene.add(zMesh);
+
+                    zzzParticlesRef.current.push({
+                        mesh: zMesh,
+                        vy: 0.6 + Math.random() * 0.3,
+                        vx: 0.15 + (Math.random() - 0.5) * 0.1,
+                        life: 1.0,
+                        randomOffset: Math.random() * 100
+                    });
+                }
+            } else {
+                animState.current.zzzTimer = 0;
+            }
+
+            // Wake-up Star & Smoke Burst (Surprised particles explosion)
+            if (targetState.current === 'wake') {
+                if (!animState.current.wakeBurstDone) {
+                    animState.current.wakeBurstDone = true;
+                    
+                    const particleColors = [0xFBBF24, 0xFDFFB6, 0x38bdf8, 0xffffff, 0xE879F9];
+                    for (let i = 0; i < 25; i++) {
+                        const isStar = Math.random() > 0.45;
+                        const geom = isStar 
+                            ? new THREE.OctahedronGeometry(0.035 + Math.random() * 0.035, 0)
+                            : new THREE.SphereGeometry(0.03 + Math.random() * 0.025, 8, 8);
+                            
+                        const mat = new THREE.MeshBasicMaterial({
+                            color: particleColors[Math.floor(Math.random() * particleColors.length)],
+                            transparent: true,
+                            opacity: 0.95
+                        });
+                        
+                        const mesh = new THREE.Mesh(geom, mat);
+                        // Spawn from the top of the mailbox
+                        mesh.position.set(
+                            (Math.random() - 0.5) * 0.2,
+                            0.75 + (Math.random() - 0.5) * 0.25,
+                            0.65
+                        );
+                        
+                        scene.add(mesh);
+                        
+                        confettiRef.current.push({
+                            mesh: mesh,
+                            vx: (Math.random() - 0.5) * 2.2,
+                            vy: 1.5 + Math.random() * 2.5,
+                            vz: (Math.random() - 0.5) * 1.5,
+                            rotX: Math.random() * 10,
+                            rotY: Math.random() * 10,
+                            rotZ: Math.random() * 10,
+                            life: 1.0
+                        });
+                    }
+                }
+            } else {
+                animState.current.wakeBurstDone = false;
+            }
+
+            // Update Zzz particles
+            zzzParticlesRef.current.forEach((z, idx) => {
+                z.mesh.position.y += z.vy * delta;
+                z.mesh.position.x += Math.sin(elapsedTime * 3.0 + z.randomOffset) * 0.25 * delta;
+                z.mesh.position.z -= 0.12 * delta;
+
+                z.mesh.rotation.y += 0.8 * delta;
+                z.mesh.rotation.z += 0.4 * delta;
+
+                z.life -= 0.24 * delta; // last 4 seconds
+                z.mesh.scale.set(z.life, z.life, z.life);
+
+                z.mesh.children.forEach(child => {
+                    if (child.material) child.material.opacity = z.life * 0.75;
+                });
+
+                if (z.life <= 0) {
+                    scene.remove(z.mesh);
+                    z.mesh.traverse(child => {
+                        if (child.isMesh) {
+                            child.geometry.dispose();
+                            child.material.dispose();
+                        }
+                    });
+                    zzzParticlesRef.current.splice(idx, 1);
                 }
             });
 
@@ -1254,6 +1432,15 @@ export default function CuteMailbox3D({ state, messages, onSelectMessage, select
                 scene.remove(p.mesh);
                 p.mesh.geometry.dispose();
                 p.mesh.material.dispose();
+            });
+            zzzParticlesRef.current.forEach(z => {
+                scene.remove(z.mesh);
+                z.mesh.traverse(child => {
+                    if (child.isMesh) {
+                        child.geometry.dispose();
+                        child.material.dispose();
+                    }
+                });
             });
 
             scene.remove(flowerPetalR1.parent);
