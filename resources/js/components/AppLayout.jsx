@@ -32,6 +32,13 @@ export default function AppLayout() {
     // Trigger reset for Three.js scene
     const [triggerReset, setTriggerReset] = useState(0);
 
+    const handleOpenMailbox = () => {
+        setAppState('wake');
+        setTimeout(() => {
+            setAppState('idle');
+        }, 1800);
+    };
+
     // Typewriter effect hook for selected messages
     useEffect(() => {
         if (selectedMsgIndex !== null && messages[selectedMsgIndex]) {
@@ -173,50 +180,60 @@ export default function AppLayout() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#FDF4FF] to-[#F3E8FF] flex flex-col items-center p-4 md:p-6 overflow-x-hidden relative">
+        <div className={`min-h-screen bg-gradient-to-b from-[#FDF4FF] to-[#F3E8FF] flex flex-col items-center p-4 md:p-6 overflow-x-hidden relative transition-all duration-700 ${
+            appState === 'welcome' ? 'h-[100dvh] max-h-[100dvh] justify-center overflow-hidden' : ''
+        }`}>
             {/* Header Title */}
-            <header className="w-full max-w-4xl flex justify-between items-center py-4 mb-6 z-10">
-                <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => {
-                    setAppState('welcome');
-                    setSearchQuery('');
-                    setSelectedMsgIndex(null);
-                    setShowWriteForm(false);
-                    setTriggerReset(prev => prev + 1);
-                }}>
-                    <div className="w-12 h-12 bg-primary neo-box rounded-xl flex items-center justify-center text-white text-2xl font-bold">
-                        📬
+            {appState !== 'welcome' && (
+                <header className="w-full max-w-4xl flex justify-between items-center py-4 mb-6 z-10 animate-fade-in">
+                    <div className="flex items-center gap-3 cursor-pointer select-none" onClick={() => {
+                        setAppState('welcome');
+                        setSearchQuery('');
+                        setSelectedMsgIndex(null);
+                        setShowWriteForm(false);
+                        setTriggerReset(prev => prev + 1);
+                    }}>
+                        <div className="w-12 h-12 bg-primary neo-box rounded-xl flex items-center justify-center text-white text-2xl font-bold">
+                            📬
+                        </div>
+                        <div>
+                            <h1 className="font-heading text-2xl md:text-3xl font-extrabold tracking-tight text-text-primary leading-none">
+                                Katakata 📬✨
+                            </h1>
+                            <p className="text-xs text-purple-600 font-bold mt-1">Kotak Surat Gemas & Rahasia Si Gemoy</p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="font-heading text-2xl md:text-3xl font-extrabold tracking-tight text-text-primary leading-none">
-                            Katakata 📬✨
-                        </h1>
-                        <p className="text-xs text-purple-600 font-bold mt-1">Kotak Surat Gemas & Rahasia Si Gemoy</p>
-                    </div>
-                </div>
-                
-                {appState !== 'welcome' && appState !== 'wake' && (
-                    <button 
-                        onClick={() => triggerNewMessageForm('')}
-                        className="neo-btn bg-cta text-white font-heading font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm md:text-base hover:bg-orange-600 cursor-pointer animate-fade-in"
-                    >
-                        <Send className="w-4 h-4" />
-                        Kirim Pesan
-                    </button>
-                )}
-            </header>
+                    
+                    {appState !== 'welcome' && appState !== 'wake' && (
+                        <button 
+                            onClick={() => triggerNewMessageForm('')}
+                            className="neo-btn bg-cta text-white font-heading font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 text-sm md:text-base hover:bg-orange-600 cursor-pointer animate-fade-in"
+                        >
+                            <Send className="w-4 h-4" />
+                            Kirim Pesan
+                        </button>
+                    )}
+                </header>
+            )}
 
             {/* Main Interactive Screen */}
-            <main className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center flex-1 z-10 relative">
+            <main className={`w-full z-10 relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center transition-all duration-700 ease-in-out ${
+                appState === 'welcome' ? 'max-w-xl flex-1 justify-center' : 'max-w-4xl flex-1'
+            }`}>
                 
                 {/* Left Column (Canvas container) wrapper */}
-                <div className={`flex flex-col gap-6 transition-all duration-700 ease-in-out ${
+                <div className={`flex flex-col gap-6 transition-all duration-700 ease-in-out w-full ${
                     appState === 'welcome' 
-                        ? 'lg:col-span-12 max-w-xl mx-auto w-full' 
-                        : 'lg:col-span-7 w-full'
+                        ? 'lg:col-span-12' 
+                        : 'lg:col-span-7'
                 }`}>
                     
                     {/* 3D Animation Arena */}
-                    <div className="bg-white neo-box rounded-3xl p-4 h-[300px] sm:h-[380px] lg:h-[450px] flex flex-col justify-between relative bg-[radial-gradient(#e879f9_1px,transparent_1px)] [background-size:16px_16px] w-full">
+                    <div className={`bg-white neo-box rounded-3xl p-4 flex flex-col justify-between relative bg-[radial-gradient(#e879f9_1px,transparent_1px)] [background-size:16px_16px] w-full transition-all duration-700 ease-in-out ${
+                        appState === 'welcome'
+                            ? 'h-[250px] sm:h-[320px] lg:h-[360px]'
+                            : 'h-[300px] sm:h-[380px] lg:h-[450px]'
+                    }`}>
                         <div className="absolute top-4 left-4 bg-purple-100 text-purple-800 text-xs px-3 py-1.5 rounded-full font-bold border-2 border-purple-200 z-20 shadow-sm select-none">
                             {appState === 'welcome' && '💤 Shhh... Kotak pos sedang bobo siang...'}
                             {appState === 'wake' && '⏰ Hoaamm! Kotak pos terbangun!'}
@@ -246,23 +263,22 @@ export default function AppLayout() {
 
                     {/* Welcome Dialogue Card */}
                     {appState === 'welcome' && (
-                        <div className="bg-white neo-box rounded-3xl p-6 flex flex-col items-center text-center gap-4 border-4 border-text-primary">
-                            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-text-primary">
+                        <div className="bg-gradient-to-br from-white via-purple-50 to-[#FDF4FF] neo-box rounded-3xl p-6 flex flex-col items-center text-center gap-3.5 border-4 border-text-primary animate-scale-up shadow-xl relative overflow-hidden w-full">
+                            <span className="bg-primary/10 text-primary border-2 border-primary/20 text-xs px-3.5 py-1 rounded-full font-bold uppercase tracking-wider select-none animate-pulse">
+                                📬 Pojok Surat Rahasia Gemas
+                            </span>
+                            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-text-primary leading-tight">
                                 Katakata 📬✨
                             </h2>
-                            <p className="text-sm md:text-base text-purple-700 font-bold max-w-sm">
-                                Pojok surat rahasia gemoy & misterius. Temukan pesan lucu dari temanmu atau sampaikan kata-kata random sekarang!
+                            <p className="text-sm text-purple-700 font-bold max-w-sm leading-relaxed">
+                                Kirim pesan manis, doa lucu, atau kata-kata random untuk si dia secara rahasia! Bangunkan kotak pos untuk memulai 🌟
                             </p>
+                            
                             <button
-                                onClick={() => {
-                                    setAppState('wake');
-                                    setTimeout(() => {
-                                        setAppState('idle');
-                                    }, 1800);
-                                }}
-                                className="w-full sm:w-auto neo-btn bg-cta text-white font-heading font-extrabold px-8 py-4 rounded-2xl flex items-center justify-center gap-3 text-lg hover:bg-orange-600 cursor-pointer animate-pulse"
+                                onClick={handleOpenMailbox}
+                                className="w-full sm:w-auto neo-btn bg-cta hover:bg-orange-600 text-white font-heading font-extrabold px-8 py-3.5 rounded-2xl flex items-center justify-center gap-3 text-lg cursor-pointer transform active:scale-95 hover:scale-102 transition-all shadow-md animate-bounce"
                             >
-                                Buka Kotak Pos 💌
+                                Bangunkan Kotak Pos ⏰💌
                             </button>
                         </div>
                     )}
@@ -587,9 +603,11 @@ export default function AppLayout() {
             )}
 
             {/* Simple footer */}
-            <footer className="w-full max-w-4xl text-center py-6 mt-8 border-t-3 border-dashed border-purple-300/40 text-xs text-purple-600/80 font-bold select-none z-10">
-                Katakata 📬✨ 2026 • Pojok Surat Gemoy Misterius
-            </footer>
+            {appState !== 'welcome' && (
+                <footer className="w-full max-w-4xl text-center py-6 mt-8 border-t-3 border-dashed border-purple-300/40 text-xs text-purple-600/80 font-bold select-none z-10">
+                    Katakata 📬✨ 2026 • Pojok Surat Gemoy Misterius
+                </footer>
+            )}
         </div>
     );
 }
